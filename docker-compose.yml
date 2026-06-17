@@ -1,0 +1,30 @@
+# DevMatch AI Backend — docker-compose.yml
+# Start:  docker compose up --build
+# Stop:   docker compose down
+
+services:
+  # ── Ollama — runs the Gemma model, no API key needed ──────
+  ollama:
+    image: ollama/ollama:latest
+    container_name: devmatch-ollama
+    volumes:
+      - ollama-data:/root/.ollama
+    ports:
+      - "11434:11434"
+    restart: unless-stopped
+
+  # ── API — thin FastAPI proxy matching the frontend contract ─
+  api:
+    build: .
+    container_name: devmatch-api
+    ports:
+      - "3001:3000"
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      MODEL_NAME: gemma3:4b
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+volumes:
+  ollama-data:
